@@ -1,0 +1,6 @@
+_build/
+target/
+.mooncompat-cache/
+*.exe
+*.js.map
+node_modules/
