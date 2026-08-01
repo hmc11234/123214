@@ -1,9 +1,11 @@
 ///|
 test "lexer recognizes package and public function" {
   let (tokens, diagnostics) = lex(
-    #|package "demo/lib"
-    #|pub fn add(Int, Int) -> Int
-    #|
+    (
+      #|package "demo/lib"
+      #|pub fn add(Int, Int) -> Int
+      #|
+    ),
   )
   inspect(diagnostics.length(), content="0")
   inspect(tokens[0].kind, content="KeywordPackage")

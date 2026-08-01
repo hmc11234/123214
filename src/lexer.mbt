@@ -1,4 +1,5 @@
-///| Token categories understood by the `.mbti` lexer.
+///|
+/// Token categories understood by the `.mbti` lexer.
 pub(all) enum TokenKind {
   Identifier
   TypeVariable
@@ -66,7 +67,8 @@ pub(all) struct Token {
   span : SourceSpan
 } derive(Debug, Eq)
 
-///| A stateful lexer. It intentionally retains comments and line breaks so
+///|
+/// A stateful lexer. It intentionally retains comments and line breaks so
 /// documentation and precise diagnostics can be reconstructed by the parser.
 priv struct Lexer {
   chars : Array[Char]
@@ -94,7 +96,11 @@ fn Lexer::at_end(self : Lexer) -> Bool {
 
 ///|
 fn Lexer::peek(self : Lexer) -> Char? {
-  if self.at_end() { None } else { Some(self.chars[self.index]) }
+  if self.at_end() {
+    None
+  } else {
+    Some(self.chars[self.index])
+  }
 }
 
 ///|
@@ -156,12 +162,7 @@ fn Lexer::make_token(
   {
     kind,
     text: chars_to_string(self.chars, start, self.index),
-    span: {
-      start,
-      end: self.index,
-      line: start_line,
-      column: start_column,
-    },
+    span: { start, end: self.index, line: start_line, column: start_column },
   }
 }
 
@@ -236,12 +237,7 @@ fn Lexer::scan_identifier(
   {
     kind: keyword_kind(text),
     text,
-    span: {
-      start,
-      end: self.index,
-      line: start_line,
-      column: start_column,
-    },
+    span: { start, end: self.index, line: start_line, column: start_column },
   }
 }
 
@@ -281,7 +277,9 @@ fn Lexer::scan_number(
         Some('+') | Some('-') => ignore(self.advance())
         _ => ()
       }
-      while char_satisfies(self.peek(), fn(ch) { is_ascii_digit(ch) || ch == '_' }) {
+      while char_satisfies(self.peek(), fn(ch) {
+              is_ascii_digit(ch) || ch == '_'
+            }) {
         ignore(self.advance())
       }
     }
@@ -337,7 +335,11 @@ fn Lexer::scan_line_comment(
     ignore(self.advance())
   }
   self.make_token(
-    if doc { DocComment } else { LineComment },
+    if doc {
+      DocComment
+    } else {
+      LineComment
+    },
     start,
     start_line,
     start_column,
@@ -391,8 +393,8 @@ fn Lexer::scan_attribute(
   start_column : Int,
 ) -> Token {
   while char_satisfies(self.peek(), fn(ch) {
-    is_identifier_continue(ch) || ch == '.' || ch == '-'
-  }) {
+          is_identifier_continue(ch) || ch == '.' || ch == '-'
+        }) {
     ignore(self.advance())
   }
   self.make_token(Attribute, start, start_line, start_column)
@@ -400,7 +402,9 @@ fn Lexer::scan_attribute(
 
 ///|
 fn Lexer::next_token(self : Lexer) -> Token {
-  while char_satisfies(self.peek(), fn(ch) { ch == ' ' || ch == '\t' || ch == '\r' }) {
+  while char_satisfies(self.peek(), fn(ch) {
+          ch == ' ' || ch == '\t' || ch == '\r'
+        }) {
     ignore(self.advance())
   }
   let start = self.index
@@ -410,12 +414,7 @@ fn Lexer::next_token(self : Lexer) -> Token {
     return {
       kind: EndOfFile,
       text: "",
-      span: {
-        start,
-        end: start,
-        line: start_line,
-        column: start_column,
-      },
+      span: { start, end: start, line: start_line, column: start_column },
     }
   }
   if is_identifier_start(ch) {
@@ -492,7 +491,8 @@ fn Lexer::next_token(self : Lexer) -> Token {
   }
 }
 
-///| Tokenize a complete interface file. The EOF token is always included.
+///|
+/// Tokenize a complete interface file. The EOF token is always included.
 pub fn lex(source : String) -> (Array[Token], Array[Diagnostic]) {
   let lexer = Lexer::new(source)
   let tokens : Array[Token] = []
@@ -506,7 +506,8 @@ pub fn lex(source : String) -> (Array[Token], Array[Diagnostic]) {
   (tokens, lexer.diagnostics)
 }
 
-///| Human-readable token category used by diagnostics and debug reports.
+///|
+/// Human-readable token category used by diagnostics and debug reports.
 pub fn TokenKind::label(self : TokenKind) -> String {
   match self {
     Identifier => "identifier"

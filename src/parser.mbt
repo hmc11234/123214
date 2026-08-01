@@ -1,4 +1,5 @@
-///| Recursive-descent parser for the public surface represented by `.mbti`.
+///|
+/// Recursive-descent parser for the public surface represented by `.mbti`.
 priv struct InterfaceParser {
   tokens : Array[Token]
   mut index : Int
@@ -27,11 +28,7 @@ fn InterfaceParser::new(
 ///|
 fn InterfaceParser::current(self : InterfaceParser) -> Token {
   if self.index >= self.tokens.length() {
-    {
-      kind: EndOfFile,
-      text: "",
-      span: SourceSpan::unknown(),
-    }
+    { kind: EndOfFile, text: "", span: SourceSpan::unknown() }
   } else {
     self.tokens[self.index]
   }
@@ -40,11 +37,7 @@ fn InterfaceParser::current(self : InterfaceParser) -> Token {
 ///|
 fn InterfaceParser::previous(self : InterfaceParser) -> Token {
   if self.index <= 0 {
-    {
-      kind: EndOfFile,
-      text: "",
-      span: SourceSpan::unknown(),
-    }
+    { kind: EndOfFile, text: "", span: SourceSpan::unknown() }
   } else {
     self.tokens[self.index - 1]
   }
@@ -70,7 +63,10 @@ fn InterfaceParser::check(self : InterfaceParser, kind : TokenKind) -> Bool {
 }
 
 ///|
-fn InterfaceParser::match_kind(self : InterfaceParser, kind : TokenKind) -> Bool {
+fn InterfaceParser::match_kind(
+  self : InterfaceParser,
+  kind : TokenKind,
+) -> Bool {
   if self.check(kind) {
     ignore(self.advance())
     true
@@ -150,7 +146,9 @@ fn InterfaceParser::collect_trivia(self : InterfaceParser) -> Unit {
           },
           arguments,
         })
-        while self.match_kind(Newline) {}
+        while self.match_kind(Newline) {
+
+        }
       }
       _ => break
     }
@@ -196,7 +194,11 @@ fn InterfaceParser::consume_balanced(
 fn token_needs_space(previous : TokenKind, current : TokenKind) -> Bool {
   match (previous, current) {
     (LeftParen, _) | (LeftBracket, _) | (Less, _) | (At, _) | (Dot, _) => false
-    (_, RightParen) | (_, RightBracket) | (_, Greater) | (_, Comma) | (_, Dot) => false
+    (_, RightParen)
+    | (_, RightBracket)
+    | (_, Greater)
+    | (_, Comma)
+    | (_, Dot) => false
     (_, Question) | (_, Bang) => false
     (Colon, _) => true
     (_, Colon) => false
@@ -208,7 +210,8 @@ fn token_needs_space(previous : TokenKind, current : TokenKind) -> Bool {
   }
 }
 
-///| Render a token range into a stable representation. Whitespace and comments
+///|
+/// Render a token range into a stable representation. Whitespace and comments
 /// are normalized so formatting-only changes never appear as API changes.
 fn render_tokens(tokens : Array[Token], start : Int, end : Int) -> String {
   let builder = StringBuilder()
@@ -269,7 +272,9 @@ fn InterfaceParser::parse_visibility(self : InterfaceParser) -> Visibility {
         Public
       }
       if !self.match_kind(RightParen) {
-        self.error_at_current("PAR003", "expected ')' after visibility modifier")
+        self.error_at_current(
+          "PAR003", "expected ')' after visibility modifier",
+        )
       }
       visibility
     } else {
@@ -319,7 +324,9 @@ fn InterfaceParser::parse_imports(self : InterfaceParser) -> Array[String] {
       ignore(self.advance())
     }
     ignore(self.match_kind(Comma))
-    while self.match_kind(Newline) {}
+    while self.match_kind(Newline) {
+
+    }
   }
   if !self.match_kind(RightBrace) {
     self.error_at_current("PAR005", "unterminated import block")
@@ -328,7 +335,9 @@ fn InterfaceParser::parse_imports(self : InterfaceParser) -> Array[String] {
 }
 
 ///|
-fn InterfaceParser::parse_type_parameters(self : InterfaceParser) -> Array[TypeParameter] {
+fn InterfaceParser::parse_type_parameters(
+  self : InterfaceParser,
+) -> Array[TypeParameter] {
   let result : Array[TypeParameter] = []
   if !self.match_kind(LeftBracket) {
     return result
@@ -345,10 +354,18 @@ fn InterfaceParser::parse_type_parameters(self : InterfaceParser) -> Array[TypeP
         if square == 0 && paren == 0 && (kind == Comma || kind == RightBracket) {
           break
         }
-        if kind == LeftBracket { square = square + 1 }
-        if kind == RightBracket { square = square - 1 }
-        if kind == LeftParen { paren = paren + 1 }
-        if kind == RightParen { paren = paren - 1 }
+        if kind == LeftBracket {
+          square = square + 1
+        }
+        if kind == RightBracket {
+          square = square - 1
+        }
+        if kind == LeftParen {
+          paren = paren + 1
+        }
+        if kind == RightParen {
+          paren = paren - 1
+        }
         ignore(self.advance())
       }
       let rendered = render_tokens(self.tokens, start, self.index)
@@ -369,14 +386,19 @@ fn InterfaceParser::parse_type_parameters(self : InterfaceParser) -> Array[TypeP
 }
 
 ///|
-fn InterfaceParser::scan_until_parameter_boundary(self : InterfaceParser) -> Int {
+fn InterfaceParser::scan_until_parameter_boundary(
+  self : InterfaceParser,
+) -> Int {
   let mut paren = 0
   let mut square = 0
   let mut angle = 0
   let mut brace = 0
   while !self.at_end() {
     let kind = self.current().kind
-    if paren == 0 && square == 0 && angle == 0 && brace == 0 &&
+    if paren == 0 &&
+      square == 0 &&
+      angle == 0 &&
+      brace == 0 &&
       (kind == Comma || kind == RightParen) {
       break
     }
@@ -419,7 +441,9 @@ fn find_top_level_colon(tokens : Array[Token], start : Int, end : Int) -> Int {
 }
 
 ///|
-fn InterfaceParser::parse_parameters(self : InterfaceParser) -> Array[Parameter] {
+fn InterfaceParser::parse_parameters(
+  self : InterfaceParser,
+) -> Array[Parameter] {
   let parameters : Array[Parameter] = []
   if !self.match_kind(LeftParen) {
     self.error_at_current("PAR007", "expected parameter list")
@@ -440,8 +464,11 @@ fn InterfaceParser::parse_parameters(self : InterfaceParser) -> Array[Parameter]
         label = Some(candidate)
         let mut i = start + 1
         while i < colon {
-          if self.tokens[i].kind == Question { optional = true }
-          if self.tokens[i].kind == Attribute && self.tokens[i].text == "#autofill" {
+          if self.tokens[i].kind == Question {
+            optional = true
+          }
+          if self.tokens[i].kind == Attribute &&
+            self.tokens[i].text == "#autofill" {
             autofill = true
           }
           i = i + 1
@@ -463,7 +490,9 @@ fn InterfaceParser::parse_parameters(self : InterfaceParser) -> Array[Parameter]
 }
 
 ///|
-fn InterfaceParser::parse_qualified_name(self : InterfaceParser) -> (String?, String) {
+fn InterfaceParser::parse_qualified_name(
+  self : InterfaceParser,
+) -> (String?, String) {
   let parts : Array[String] = []
   if self.match_kind(At) {
     parts.push("@" + self.expect_identifier("package qualifier"))
@@ -487,7 +516,9 @@ fn InterfaceParser::parse_qualified_name(self : InterfaceParser) -> (String?, St
 }
 
 ///|
-fn InterfaceParser::parse_return_and_error(self : InterfaceParser) -> (String, String?) {
+fn InterfaceParser::parse_return_and_error(
+  self : InterfaceParser,
+) -> (String, String?) {
   let mut return_type = "Unit"
   let mut error_type : String? = None
   if self.match_kind(Arrow) {
@@ -496,14 +527,28 @@ fn InterfaceParser::parse_return_and_error(self : InterfaceParser) -> (String, S
     let mut square = 0
     while !self.at_end() {
       let kind = self.current().kind
-      if paren == 0 && square == 0 &&
-        (kind == KeywordRaise || kind == Newline || kind == Semicolon || kind == LeftBrace) {
+      if paren == 0 &&
+        square == 0 &&
+        (
+          kind == KeywordRaise ||
+          kind == Newline ||
+          kind == Semicolon ||
+          kind == LeftBrace
+        ) {
         break
       }
-      if kind == LeftParen { paren = paren + 1 }
-      if kind == RightParen { paren = paren - 1 }
-      if kind == LeftBracket { square = square + 1 }
-      if kind == RightBracket { square = square - 1 }
+      if kind == LeftParen {
+        paren = paren + 1
+      }
+      if kind == RightParen {
+        paren = paren - 1
+      }
+      if kind == LeftBracket {
+        square = square + 1
+      }
+      if kind == RightBracket {
+        square = square - 1
+      }
       ignore(self.advance())
     }
     return_type = render_tokens(self.tokens, start, self.index)
@@ -579,7 +624,11 @@ fn InterfaceParser::parse_function(
   let signature_end = self.index
   self.finish_line()
   {
-    kind: if owner is Some(_) { Method } else { Function },
+    kind: if owner is Some(_) {
+      Method
+    } else {
+      Function
+    },
     visibility,
     name,
     owner,
@@ -600,7 +649,9 @@ fn InterfaceParser::parse_function(
 
 ///|
 fn InterfaceParser::parse_field(self : InterfaceParser) -> Field? {
-  while self.match_kind(Newline) || self.match_kind(Comma) {}
+  while self.match_kind(Newline) || self.match_kind(Comma) {
+
+  }
   if self.check(RightBrace) || self.at_end() {
     return None
   }
@@ -623,14 +674,23 @@ fn InterfaceParser::parse_field(self : InterfaceParser) -> Field? {
   let mut paren = 0
   while !self.at_end() {
     let kind = self.current().kind
-    if square == 0 && paren == 0 &&
+    if square == 0 &&
+      paren == 0 &&
       (kind == Comma || kind == Newline || kind == RightBrace) {
       break
     }
-    if kind == LeftBracket { square = square + 1 }
-    if kind == RightBracket { square = square - 1 }
-    if kind == LeftParen { paren = paren + 1 }
-    if kind == RightParen { paren = paren - 1 }
+    if kind == LeftBracket {
+      square = square + 1
+    }
+    if kind == RightBracket {
+      square = square - 1
+    }
+    if kind == LeftParen {
+      paren = paren + 1
+    }
+    if kind == RightParen {
+      paren = paren - 1
+    }
     ignore(self.advance())
   }
   Some({
@@ -662,7 +722,11 @@ fn InterfaceParser::parse_struct_body(self : InterfaceParser) -> Array[Field] {
 
 ///|
 fn InterfaceParser::parse_variant(self : InterfaceParser) -> Variant? {
-  while self.match_kind(Newline) || self.match_kind(Comma) || self.match_kind(Pipe) {}
+  while self.match_kind(Newline) ||
+        self.match_kind(Comma) ||
+        self.match_kind(Pipe) {
+
+  }
   if self.check(RightBrace) || self.at_end() {
     return None
   }
@@ -678,7 +742,9 @@ fn InterfaceParser::parse_variant(self : InterfaceParser) -> Variant? {
       let start = self.index
       ignore(self.scan_until_parameter_boundary())
       payload.push(render_tokens(self.tokens, start, self.index))
-      if !self.match_kind(Comma) { break }
+      if !self.match_kind(Comma) {
+        break
+      }
     }
     if !self.match_kind(RightParen) {
       self.error_at_current("PAR013", "unterminated enum payload")
@@ -729,9 +795,13 @@ fn InterfaceParser::parse_type_declaration(
     }
     return_type = render_tokens(self.tokens, start, self.index)
   } else if kind == Struct {
-    for field in self.parse_struct_body() { fields.push(field) }
+    for field in self.parse_struct_body() {
+      fields.push(field)
+    }
   } else if kind == Enum {
-    for variant in self.parse_enum_body() { variants.push(variant) }
+    for variant in self.parse_enum_body() {
+      variants.push(variant)
+    }
   }
   let signature_end = self.index
   self.finish_line()
@@ -747,7 +817,11 @@ fn InterfaceParser::parse_type_declaration(
   item.return_type = return_type
   item.fields = fields
   item.variants = variants
-  item.raw_signature = render_tokens(self.tokens, declaration_start, signature_end)
+  item.raw_signature = render_tokens(
+    self.tokens,
+    declaration_start,
+    signature_end,
+  )
   item
 }
 
@@ -766,10 +840,14 @@ fn InterfaceParser::parse_error_declaration(
     let start = self.index
     let mut depth = 1
     while !self.at_end() && depth > 0 {
-      if self.check(LeftParen) { depth = depth + 1 }
+      if self.check(LeftParen) {
+        depth = depth + 1
+      }
       if self.check(RightParen) {
         depth = depth - 1
-        if depth == 0 { break }
+        if depth == 0 {
+          break
+        }
       }
       ignore(self.advance())
     }
@@ -787,7 +865,11 @@ fn InterfaceParser::parse_error_declaration(
     start_token.span,
   )
   item.return_type = payload
-  item.raw_signature = render_tokens(self.tokens, declaration_start, signature_end)
+  item.raw_signature = render_tokens(
+    self.tokens,
+    declaration_start,
+    signature_end,
+  )
   item
 }
 
@@ -822,7 +904,11 @@ fn InterfaceParser::parse_value_declaration(
     start_token.span,
   )
   item.return_type = type_repr
-  item.raw_signature = render_tokens(self.tokens, declaration_start, signature_end)
+  item.raw_signature = render_tokens(
+    self.tokens,
+    declaration_start,
+    signature_end,
+  )
   item
 }
 
@@ -834,7 +920,9 @@ fn InterfaceParser::parse_trait_body(self : InterfaceParser) -> Array[ApiItem] {
   }
   while !self.at_end() && !self.check(RightBrace) {
     self.collect_trivia()
-    if self.check(RightBrace) { break }
+    if self.check(RightBrace) {
+      break
+    }
     let docs = self.take_docs()
     let attrs = self.take_attributes()
     let start = self.index
@@ -876,7 +964,11 @@ fn InterfaceParser::parse_trait_declaration(
   )
   item.type_params = type_params
   item.methods = methods
-  item.raw_signature = render_tokens(self.tokens, declaration_start, signature_end)
+  item.raw_signature = render_tokens(
+    self.tokens,
+    declaration_start,
+    signature_end,
+  )
   item
 }
 
@@ -892,80 +984,91 @@ fn InterfaceParser::parse_declaration(self : InterfaceParser) -> ApiItem? {
   let visibility = self.parse_visibility()
   let async_ = self.match_kind(KeywordAsync)
   if self.match_kind(KeywordFn) {
-    Some(self.parse_function(
-      visibility,
-      docs,
-      attributes,
-      async_,
-      declaration_start,
-    ))
+    Some(
+      self.parse_function(
+        visibility, docs, attributes, async_, declaration_start,
+      ),
+    )
   } else if self.match_kind(KeywordConst) {
-    Some(self.parse_value_declaration(
-      Constant,
-      visibility,
-      docs,
-      attributes,
-      declaration_start,
-    ))
+    Some(
+      self.parse_value_declaration(
+        Constant,
+        visibility,
+        docs,
+        attributes,
+        declaration_start,
+      ),
+    )
   } else if self.match_kind(KeywordLet) {
-    Some(self.parse_value_declaration(
-      LetBinding,
-      visibility,
-      docs,
-      attributes,
-      declaration_start,
-    ))
+    Some(
+      self.parse_value_declaration(
+        LetBinding,
+        visibility,
+        docs,
+        attributes,
+        declaration_start,
+      ),
+    )
   } else if self.match_kind(KeywordType) {
-    Some(self.parse_type_declaration(
-      Type,
-      visibility,
-      docs,
-      attributes,
-      declaration_start,
-    ))
+    Some(
+      self.parse_type_declaration(
+        Type,
+        visibility,
+        docs,
+        attributes,
+        declaration_start,
+      ),
+    )
   } else if self.match_kind(KeywordStruct) {
-    Some(self.parse_type_declaration(
-      Struct,
-      visibility,
-      docs,
-      attributes,
-      declaration_start,
-    ))
+    Some(
+      self.parse_type_declaration(
+        Struct,
+        visibility,
+        docs,
+        attributes,
+        declaration_start,
+      ),
+    )
   } else if self.match_kind(KeywordEnum) {
-    Some(self.parse_type_declaration(
-      Enum,
-      visibility,
-      docs,
-      attributes,
-      declaration_start,
-    ))
+    Some(
+      self.parse_type_declaration(
+        Enum,
+        visibility,
+        docs,
+        attributes,
+        declaration_start,
+      ),
+    )
   } else if self.match_kind(KeywordError) {
-    Some(self.parse_error_declaration(
-      visibility,
-      docs,
-      attributes,
-      declaration_start,
-    ))
+    Some(
+      self.parse_error_declaration(
+        visibility, docs, attributes, declaration_start,
+      ),
+    )
   } else if self.match_kind(KeywordTrait) {
-    Some(self.parse_trait_declaration(
-      visibility,
-      docs,
-      attributes,
-      declaration_start,
-    ))
+    Some(
+      self.parse_trait_declaration(
+        visibility, docs, attributes, declaration_start,
+      ),
+    )
   } else {
     self.warning_at_current(
       "PAR016",
-      "unsupported top-level declaration beginning with " + self.current().kind.label(),
+      "unsupported top-level declaration beginning with " +
+      self.current().kind.label(),
     )
     self.finish_line()
     None
   }
 }
 
-///| Parse an `.mbti` document. Parsing is recovery-oriented: malformed or
+///|
+/// Parse an `.mbti` document. Parsing is recovery-oriented: malformed or
 /// future syntax produces diagnostics while recognized declarations survive.
-pub fn parse_interface(source : String, source_name~ : String = "<memory>") -> PackageInterface {
+pub fn parse_interface(
+  source : String,
+  source_name? : String = "<memory>",
+) -> PackageInterface {
   let (tokens, lex_diagnostics) = lex(source)
   let parser = InterfaceParser::new(tokens, lex_diagnostics, source_name)
   parser.collect_trivia()

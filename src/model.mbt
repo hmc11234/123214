@@ -1,4 +1,5 @@
-///| Core semantic model used by the parser and compatibility engine.
+///|
+/// Core semantic model used by the parser and compatibility engine.
 pub(all) enum ApiKind {
   Function
   Constant
@@ -117,11 +118,5 @@ pub fn SourceSpan::unknown() -> SourceSpan {
 
 ///|
 pub fn PackageInterface::empty(source_name : String) -> PackageInterface {
-  {
-    package_name: "",
-    imports: [],
-    items: [],
-    source_name,
-    diagnostics: [],
-  }
+  { package_name: "", imports: [], items: [], source_name, diagnostics: [] }
 }

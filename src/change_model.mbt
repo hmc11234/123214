@@ -1,4 +1,5 @@
-///| Impact level assigned to a public API change.
+///|
+/// Impact level assigned to a public API change.
 pub(all) enum ChangeSeverity {
   Breaking
   Feature
@@ -6,7 +7,8 @@ pub(all) enum ChangeSeverity {
   Informational
 } derive(Show, Debug, Eq)
 
-///| Fine-grained reason for a compatibility result.
+///|
+/// Fine-grained reason for a compatibility result.
 pub(all) enum ChangeKind {
   PackageRenamed
   ApiRemoved
@@ -161,7 +163,9 @@ pub fn ChangeKind::code(self : ChangeKind) -> String {
 }
 
 ///|
-pub fn summarize_changes(changes : Array[CompatibilityChange]) -> CompatibilitySummary {
+pub fn summarize_changes(
+  changes : Array[CompatibilityChange],
+) -> CompatibilitySummary {
   let mut breaking = 0
   let mut feature = 0
   let mut patch = 0

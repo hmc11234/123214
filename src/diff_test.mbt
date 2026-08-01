@@ -1,15 +1,22 @@
 ///|
 fn has_change(report : CompatibilityReport, kind : ChangeKind) -> Bool {
   for change in report.changes {
-    if change.kind == kind { return true }
+    if change.kind == kind {
+      return true
+    }
   }
   false
 }
 
 ///|
-fn first_change(report : CompatibilityReport, kind : ChangeKind) -> CompatibilityChange? {
+fn first_change(
+  report : CompatibilityReport,
+  kind : ChangeKind,
+) -> CompatibilityChange? {
   for change in report.changes {
-    if change.kind == kind { return Some(change) }
+    if change.kind == kind {
+      return Some(change)
+    }
   }
   None
 }
@@ -25,8 +32,7 @@ test "identical interfaces have no changes" {
 ///|
 test "formatting-only changes are ignored" {
   let report = compare_text(
-    "pub fn add(Int,Int)->Int\n",
-    "pub   fn add( Int, Int ) -> Int\n",
+    "pub fn add(Int,Int)->Int\n", "pub   fn add( Int, Int ) -> Int\n",
   )
   inspect(report.changes.length(), content="0")
 }
@@ -34,8 +40,7 @@ test "formatting-only changes are ignored" {
 ///|
 test "package rename is breaking" {
   let report = compare_text(
-    "package \"old/name\"\npub fn x() -> Unit\n",
-    "package \"new/name\"\npub fn x() -> Unit\n",
+    "package \"old/name\"\npub fn x() -> Unit\n", "package \"new/name\"\npub fn x() -> Unit\n",
   )
   inspect(has_change(report, PackageRenamed), content="true")
   inspect(report.summary.breaking, content="1")
@@ -64,8 +69,7 @@ test "declaration kind change is breaking" {
 ///|
 test "visibility narrowing is breaking" {
   let report = compare_text(
-    "pub(all) struct Value {}\n",
-    "pub struct Value {}\n",
+    "pub(all) struct Value {}\n", "pub struct Value {}\n",
   )
   inspect(has_change(report, VisibilityNarrowed), content="true")
 }
@@ -73,8 +77,7 @@ test "visibility narrowing is breaking" {
 ///|
 test "visibility widening is a feature" {
   let report = compare_text(
-    "pub struct Value {}\n",
-    "pub(all) struct Value {}\n",
+    "pub struct Value {}\n", "pub(all) struct Value {}\n",
   )
   inspect(has_change(report, VisibilityWidened), content="true")
 }
@@ -82,8 +85,7 @@ test "visibility widening is a feature" {
 ///|
 test "required parameter addition is breaking" {
   let report = compare_text(
-    "pub fn search(String) -> Bool\n",
-    "pub fn search(String, Int) -> Bool\n",
+    "pub fn search(String) -> Bool\n", "pub fn search(String, Int) -> Bool\n",
   )
   inspect(has_change(report, ParameterAdded), content="true")
   inspect(report.summary.breaking, content="1")
@@ -92,8 +94,7 @@ test "required parameter addition is breaking" {
 ///|
 test "optional parameter addition is compatible feature" {
   let report = compare_text(
-    "pub fn search(String) -> Bool\n",
-    "pub fn search(String, limit? : Int) -> Bool\n",
+    "pub fn search(String) -> Bool\n", "pub fn search(String, limit? : Int) -> Bool\n",
   )
   inspect(has_change(report, ParameterAdded), content="true")
   inspect(report.summary.feature, content="1")
@@ -103,8 +104,7 @@ test "optional parameter addition is compatible feature" {
 ///|
 test "parameter removal is breaking" {
   let report = compare_text(
-    "pub fn add(Int, Int) -> Int\n",
-    "pub fn add(Int) -> Int\n",
+    "pub fn add(Int, Int) -> Int\n", "pub fn add(Int) -> Int\n",
   )
   inspect(has_change(report, ParameterRemoved), content="true")
 }
@@ -112,8 +112,7 @@ test "parameter removal is breaking" {
 ///|
 test "parameter type change is breaking" {
   let report = compare_text(
-    "pub fn parse(String) -> Int\n",
-    "pub fn parse(Bytes) -> Int\n",
+    "pub fn parse(String) -> Int\n", "pub fn parse(Bytes) -> Int\n",
   )
   inspect(has_change(report, ParameterTypeChanged), content="true")
 }
@@ -121,8 +120,7 @@ test "parameter type change is breaking" {
 ///|
 test "parameter label change is breaking" {
   let report = compare_text(
-    "pub fn find(query : String) -> Bool\n",
-    "pub fn find(pattern : String) -> Bool\n",
+    "pub fn find(query : String) -> Bool\n", "pub fn find(pattern : String) -> Bool\n",
   )
   inspect(has_change(report, ParameterLabelChanged), content="true")
 }
@@ -130,8 +128,7 @@ test "parameter label change is breaking" {
 ///|
 test "optional parameter becoming required is breaking" {
   let report = compare_text(
-    "pub fn find(limit? : Int) -> Bool\n",
-    "pub fn find(limit : Int) -> Bool\n",
+    "pub fn find(limit? : Int) -> Bool\n", "pub fn find(limit : Int) -> Bool\n",
   )
   inspect(has_change(report, ParameterBecameRequired), content="true")
 }
@@ -139,8 +136,7 @@ test "optional parameter becoming required is breaking" {
 ///|
 test "required parameter becoming optional is feature" {
   let report = compare_text(
-    "pub fn find(limit : Int) -> Bool\n",
-    "pub fn find(limit? : Int) -> Bool\n",
+    "pub fn find(limit : Int) -> Bool\n", "pub fn find(limit? : Int) -> Bool\n",
   )
   inspect(has_change(report, ParameterBecameOptional), content="true")
   inspect(report.summary.feature, content="1")
@@ -148,18 +144,14 @@ test "required parameter becoming optional is feature" {
 
 ///|
 test "return type change is breaking" {
-  let report = compare_text(
-    "pub fn size() -> Int\n",
-    "pub fn size() -> UInt\n",
-  )
+  let report = compare_text("pub fn size() -> Int\n", "pub fn size() -> UInt\n")
   inspect(has_change(report, ReturnTypeChanged), content="true")
 }
 
 ///|
 test "error type change is breaking" {
   let report = compare_text(
-    "pub fn load() -> Bytes raise IOError\n",
-    "pub fn load() -> Bytes raise LoadError\n",
+    "pub fn load() -> Bytes raise IOError\n", "pub fn load() -> Bytes raise LoadError\n",
   )
   inspect(has_change(report, ErrorTypeChanged), content="true")
 }
@@ -167,35 +159,27 @@ test "error type change is breaking" {
 ///|
 test "making function async is breaking" {
   let report = compare_text(
-    "pub fn load() -> Bytes\n",
-    "pub async fn load() -> Bytes\n",
+    "pub fn load() -> Bytes\n", "pub async fn load() -> Bytes\n",
   )
   inspect(has_change(report, AsyncChanged), content="true")
 }
 
 ///|
 test "adding type parameter is breaking" {
-  let report = compare_text(
-    "pub type Box\n",
-    "pub type Box[T]\n",
-  )
+  let report = compare_text("pub type Box\n", "pub type Box[T]\n")
   inspect(has_change(report, TypeParameterAdded), content="true")
 }
 
 ///|
 test "removing type parameter is breaking" {
-  let report = compare_text(
-    "pub type Box[T]\n",
-    "pub type Box\n",
-  )
+  let report = compare_text("pub type Box[T]\n", "pub type Box\n")
   inspect(has_change(report, TypeParameterRemoved), content="true")
 }
 
 ///|
 test "adding generic constraint is breaking" {
   let report = compare_text(
-    "pub fn show[T](T) -> String\n",
-    "pub fn show[T : Show](T) -> String\n",
+    "pub fn show[T](T) -> String\n", "pub fn show[T : Show](T) -> String\n",
   )
   inspect(has_change(report, TypeConstraintAdded), content="true")
 }
@@ -203,8 +187,7 @@ test "adding generic constraint is breaking" {
 ///|
 test "removing generic constraint is feature" {
   let report = compare_text(
-    "pub fn show[T : Show](T) -> String\n",
-    "pub fn show[T](T) -> String\n",
+    "pub fn show[T : Show](T) -> String\n", "pub fn show[T](T) -> String\n",
   )
   inspect(has_change(report, TypeConstraintRemoved), content="true")
   inspect(report.summary.feature, content="1")
@@ -213,8 +196,7 @@ test "removing generic constraint is feature" {
 ///|
 test "alias target change is breaking" {
   let report = compare_text(
-    "pub type UserId = UInt64\n",
-    "pub type UserId = String\n",
+    "pub type UserId = UInt64\n", "pub type UserId = String\n",
   )
   inspect(has_change(report, AliasTargetChanged), content="true")
 }
@@ -291,8 +273,7 @@ test "enum variant addition is breaking for exhaustive matches" {
 ///|
 test "enum payload change is breaking" {
   let report = compare_text(
-    "pub(all) enum Value {\n Text(String)\n}\n",
-    "pub(all) enum Value {\n Text(Bytes)\n}\n",
+    "pub(all) enum Value {\n Text(String)\n}\n", "pub(all) enum Value {\n Text(Bytes)\n}\n",
   )
   inspect(has_change(report, VariantPayloadChanged), content="true")
 }
@@ -300,24 +281,22 @@ test "enum payload change is breaking" {
 ///|
 test "trait method addition is breaking for implementors" {
   let old_source = "pub(open) trait Reader {\n fn read(Self) -> Bytes\n}\n"
-  let new_source = (
+  let new_source =
     #|pub(open) trait Reader {
     #| fn read(Self) -> Bytes
     #| fn close(Self) -> Unit
     #|}
-  )
   let report = compare_text(old_source, new_source)
   inspect(has_change(report, TraitMethodAdded), content="true")
 }
 
 ///|
 test "trait method removal is breaking for callers" {
-  let old_source = (
+  let old_source =
     #|pub(open) trait Reader {
     #| fn read(Self) -> Bytes
     #| fn close(Self) -> Unit
     #|}
-  )
   let new_source = "pub(open) trait Reader {\n fn read(Self) -> Bytes\n}\n"
   let report = compare_text(old_source, new_source)
   inspect(has_change(report, TraitMethodRemoved), content="true")
@@ -326,8 +305,7 @@ test "trait method removal is breaking for callers" {
 ///|
 test "trait method signature change is reported" {
   let report = compare_text(
-    "pub(open) trait Reader {\n fn read(Self) -> Bytes\n}\n",
-    "pub(open) trait Reader {\n fn read(Self) -> String\n}\n",
+    "pub(open) trait Reader {\n fn read(Self) -> Bytes\n}\n", "pub(open) trait Reader {\n fn read(Self) -> String\n}\n",
   )
   inspect(has_change(report, TraitMethodChanged), content="true")
 }
@@ -335,8 +313,7 @@ test "trait method signature change is reported" {
 ///|
 test "adding deprecation is patch impact" {
   let report = compare_text(
-    "pub fn old() -> Unit\n",
-    "#deprecated(\"use next\")\npub fn old() -> Unit\n",
+    "pub fn old() -> Unit\n", "#deprecated(\"use next\")\npub fn old() -> Unit\n",
   )
   inspect(has_change(report, DeprecationAdded), content="true")
   inspect(report.summary.patch, content="1")
@@ -345,8 +322,7 @@ test "adding deprecation is patch impact" {
 ///|
 test "documentation change is informational" {
   let report = compare_text(
-    "/// old docs\npub fn run() -> Unit\n",
-    "/// better docs\npub fn run() -> Unit\n",
+    "/// old docs\npub fn run() -> Unit\n", "/// better docs\npub fn run() -> Unit\n",
   )
   inspect(has_change(report, DocumentationChanged), content="true")
   inspect(report.summary.informational, content="1")
@@ -371,8 +347,7 @@ test "report preserves input names" {
 ///|
 test "summary counts mixed changes" {
   let report = compare_text(
-    "pub fn removed() -> Unit\n",
-    "pub fn added() -> Unit\n",
+    "pub fn removed() -> Unit\n", "pub fn added() -> Unit\n",
   )
   inspect(report.summary.breaking, content="1")
   inspect(report.summary.feature, content="1")

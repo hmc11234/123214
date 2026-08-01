@@ -1,13 +1,15 @@
 ///|
 test "parser reads package and imports" {
   let interface = parse_interface(
-    #|package "demo/api"
-    #|import {
-    #|  "moonbitlang/core/json",
-    #|  "demo/types" @types,
-    #|}
-    #|pub fn run() -> Unit
-    #|,
+    (
+      #|package "demo/api"
+      #|import {
+      #|  "moonbitlang/core/json",
+      #|  "demo/types" @types,
+      #|}
+      #|pub fn run() -> Unit
+      #|,
+    ),
   )
   inspect(interface.package_name, content="demo/api")
   inspect(interface.imports, content="[moonbitlang/core/json, demo/types]")
@@ -28,9 +30,11 @@ test "parser reads a simple function" {
 ///|
 test "parser ignores private declarations" {
   let interface = parse_interface(
-    #|fn hidden() -> Unit
-    #|pub fn visible() -> Unit
-    #|,
+    (
+      #|fn hidden() -> Unit
+      #|pub fn visible() -> Unit
+      #|,
+    ),
   )
   inspect(interface.items.length(), content="1")
   inspect(interface.items[0].name, content="visible")
@@ -51,10 +55,12 @@ test "parser understands public all visibility" {
 ///|
 test "parser attaches docs to declaration" {
   let interface = parse_interface(
-    #|/// First line.
-    #|/// Second line.
-    #|pub fn documented() -> Unit
-    #|,
+    (
+      #|/// First line.
+      #|/// Second line.
+      #|pub fn documented() -> Unit
+      #|,
+    ),
   )
   inspect(interface.items[0].docs, content="First line.\nSecond line.")
 }
@@ -62,9 +68,11 @@ test "parser attaches docs to declaration" {
 ///|
 test "parser records declaration attributes" {
   let interface = parse_interface(
-    #|#deprecated("use replacement")
-    #|pub fn old() -> Unit
-    #|,
+    (
+      #|#deprecated("use replacement")
+      #|pub fn old() -> Unit
+      #|,
+    ),
   )
   inspect(interface.items[0].attributes.length(), content="1")
   inspect(interface.items[0].attributes[0].name, content="deprecated")
@@ -72,7 +80,9 @@ test "parser records declaration attributes" {
 
 ///|
 test "parser reads labeled optional parameters" {
-  let interface = parse_interface("pub fn find(query : String, limit? : Int) -> Int\n")
+  let interface = parse_interface(
+    "pub fn find(query : String, limit? : Int) -> Int\n",
+  )
   let parameters = interface.items[0].parameters
   inspect(parameters[0].label, content="Some(query)")
   inspect(parameters[0].type_repr, content="String")
@@ -82,7 +92,9 @@ test "parser reads labeled optional parameters" {
 
 ///|
 test "parser reads type parameters and constraints" {
-  let interface = parse_interface("pub fn sort[T : Compare + Show](Array[T]) -> Array[T]\n")
+  let interface = parse_interface(
+    "pub fn sort[T : Compare + Show](Array[T]) -> Array[T]\n",
+  )
   let parameter = interface.items[0].type_params[0]
   inspect(parameter.name, content="T")
   inspect(parameter.constraints, content="[Compare, Show]")
@@ -132,12 +144,14 @@ test "parser reads abstract types" {
 ///|
 test "parser reads struct fields" {
   let interface = parse_interface(
-    #|pub(all) struct User {
-    #|  id : UInt64
-    #|  mut name : String
-    #|  email? : String
-    #|}
-    #|,
+    (
+      #|pub(all) struct User {
+      #|  id : UInt64
+      #|  mut name : String
+      #|  email? : String
+      #|}
+      #|,
+    ),
   )
   let fields = interface.items[0].fields
   inspect(fields.length(), content="3")
@@ -149,11 +163,13 @@ test "parser reads struct fields" {
 ///|
 test "parser reads enum variants and payloads" {
   let interface = parse_interface(
-    #|pub(all) enum Result[T, E] {
-    #|  Ok(T)
-    #|  Err(E)
-    #|}
-    #|,
+    (
+      #|pub(all) enum Result[T, E] {
+      #|  Ok(T)
+      #|  Err(E)
+      #|}
+      #|,
+    ),
   )
   let item = interface.items[0]
   inspect(item.variants.length(), content="2")
@@ -185,11 +201,13 @@ test "parser reads public let bindings" {
 ///|
 test "parser reads trait methods" {
   let interface = parse_interface(
-    #|pub(open) trait Decoder[T] {
-    #|  fn decode(Self, Bytes) -> T raise DecodeError
-    #|  async fn decode_async(Self, Bytes) -> T
-    #|}
-    #|,
+    (
+      #|pub(open) trait Decoder[T] {
+      #|  fn decode(Self, Bytes) -> T raise DecodeError
+      #|  async fn decode_async(Self, Bytes) -> T
+      #|}
+      #|,
+    ),
   )
   let trait_item = interface.items[0]
   inspect(trait_item.methods.length(), content="2")
@@ -216,9 +234,11 @@ test "parser preserves source name" {
 ///|
 test "parser recovers after unsupported declaration" {
   let interface = parse_interface(
-    #|impl Show for Hidden
-    #|pub fn visible() -> Unit
-    #|,
+    (
+      #|impl Show for Hidden
+      #|pub fn visible() -> Unit
+      #|,
+    ),
   )
   inspect(interface.items.length(), content="1")
   inspect(interface.diagnostics.length() > 0, content="true")
@@ -227,10 +247,12 @@ test "parser recovers after unsupported declaration" {
 ///|
 test "malformed field produces diagnostic" {
   let interface = parse_interface(
-    #|pub(all) struct Broken {
-    #|  field String
-    #|}
-    #|,
+    (
+      #|pub(all) struct Broken {
+      #|  field String
+      #|}
+      #|,
+    ),
   )
   inspect(interface.diagnostics.length() > 0, content="true")
 }
