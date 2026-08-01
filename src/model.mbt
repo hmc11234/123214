@@ -12,7 +12,7 @@ pub(all) enum ApiKind {
   TraitMethod
   Method
   Unknown
-} derive(Debug, Eq)
+} derive(Show, Debug, Eq)
 
 ///|
 pub(all) enum Visibility {
@@ -20,7 +20,7 @@ pub(all) enum Visibility {
   PublicOpen
   PublicAll
   Private
-} derive(Debug, Eq)
+} derive(Show, Debug, Eq)
 
 ///|
 pub(all) struct SourceSpan {
@@ -68,20 +68,20 @@ pub(all) struct Attribute {
 
 ///|
 pub(all) struct ApiItem {
-  kind : ApiKind
+  mut kind : ApiKind
   visibility : Visibility
   name : String
   owner : String?
-  type_params : Array[TypeParameter]
+  mut type_params : Array[TypeParameter]
   parameters : Array[Parameter]
-  return_type : String
+  mut return_type : String
   error_type : String?
   async_ : Bool
-  fields : Array[Field]
-  variants : Array[Variant]
-  methods : Array[ApiItem]
+  mut fields : Array[Field]
+  mut variants : Array[Variant]
+  mut methods : Array[ApiItem]
   attributes : Array[Attribute]
-  raw_signature : String
+  mut raw_signature : String
   docs : String
   span : SourceSpan
 } derive(Debug, Eq)
@@ -100,7 +100,7 @@ pub(all) enum DiagnosticLevel {
   Info
   Warning
   Error
-} derive(Debug, Eq)
+} derive(Show, Debug, Eq)
 
 ///|
 pub(all) struct Diagnostic {
