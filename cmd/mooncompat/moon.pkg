@@ -4,6 +4,4 @@ import {
   "hmc11234/mooncompat/src" @compat,
 }
 
-options(
-  "is-main": true,
-)
+pkgtype(kind: "executable")
