@@ -1,0 +1,7 @@
+supported_targets = "js"
+
+import {
+  "hmc11234/mooncompat/src" @compat,
+}
+
+pkgtype(kind: "executable")

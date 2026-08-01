@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install MoonBit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+
+      - name: Toolchain version
+        run: moon version --all
+
+      - name: Format check
+        run: moon fmt --check
+
+      - name: Type check
+        run: moon check --target js
+
+      - name: Test
+        run: moon test --target js
+
+      - name: Build CLI
+        run: moon build --target js
+
+      - name: End-to-end example
+        run: |
+          moon run --target js cmd/mooncompat -- compare \
+            examples/v1.mbti examples/v2.mbti \
+            --format json --output mooncompat-report.json --fail-on none
+
+      - name: Upload example report
+        uses: actions/upload-artifact@v4
+        with:
+          name: mooncompat-report
+          path: mooncompat-report.json
