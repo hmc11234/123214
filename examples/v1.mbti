@@ -1,0 +1,28 @@
+package "demo/catalog"
+
+import {
+  "moonbitlang/core/json",
+}
+
+/// Find a product by its identifier.
+pub fn find(id : UInt64) -> Product raise NotFound
+
+/// Search the catalog.
+pub fn search(query : String, limit? : Int) -> Array[Product]
+
+pub(all) struct Product {
+  id : UInt64
+  mut name : String
+  price : Double
+}
+
+pub(all) enum Availability {
+  InStock(Int)
+  BackOrder
+}
+
+pub(open) trait Repository {
+  fn get(Self, UInt64) -> Product raise NotFound
+}
+
+pub error NotFound(UInt64)
