@@ -12,7 +12,10 @@ test "parser reads package and imports" {
     ),
   )
   inspect(interface.package_name, content="demo/api")
-  inspect(interface.imports, content="[moonbitlang/core/json, demo/types]")
+  debug_inspect(
+    interface.imports,
+    content="[\"moonbitlang/core/json\", \"demo/types\"]",
+  )
 }
 
 ///|
@@ -20,7 +23,7 @@ test "parser reads a simple function" {
   let interface = parse_interface("pub fn add(Int, Int) -> Int\n")
   inspect(interface.items.length(), content="1")
   let item = interface.items[0]
-  inspect(item.kind, content="Function")
+  debug_inspect(item.kind, content="Function")
   inspect(item.name, content="add")
   inspect(item.parameters.length(), content="2")
   inspect(item.parameters[0].type_repr, content="Int")
@@ -43,13 +46,13 @@ test "parser ignores private declarations" {
 ///|
 test "parser understands public open visibility" {
   let interface = parse_interface("pub(open) trait Reader {}\n")
-  inspect(interface.items[0].visibility, content="PublicOpen")
+  debug_inspect(interface.items[0].visibility, content="PublicOpen")
 }
 
 ///|
 test "parser understands public all visibility" {
   let interface = parse_interface("pub(all) struct Point {}\n")
-  inspect(interface.items[0].visibility, content="PublicAll")
+  debug_inspect(interface.items[0].visibility, content="PublicAll")
 }
 
 ///|
@@ -84,7 +87,7 @@ test "parser reads labeled optional parameters" {
     "pub fn find(query : String, limit? : Int) -> Int\n",
   )
   let parameters = interface.items[0].parameters
-  inspect(parameters[0].label, content="Some(query)")
+  debug_inspect(parameters[0].label, content="Some(\"query\")")
   inspect(parameters[0].type_repr, content="String")
   inspect(parameters[1].optional, content="true")
   inspect(parameters[1].type_repr, content="Int")
@@ -97,7 +100,7 @@ test "parser reads type parameters and constraints" {
   )
   let parameter = interface.items[0].type_params[0]
   inspect(parameter.name, content="T")
-  inspect(parameter.constraints, content="[Compare, Show]")
+  debug_inspect(parameter.constraints, content="[\"Compare\", \"Show\"]")
 }
 
 ///|
@@ -107,29 +110,29 @@ test "parser reads async and raises" {
   )
   let item = interface.items[0]
   inspect(item.async_, content="true")
-  inspect(item.error_type, content="Some(IOError)")
+  debug_inspect(item.error_type, content="Some(\"IOError\")")
 }
 
 ///|
 test "parser reads methods with owner" {
   let interface = parse_interface("pub fn Reader::read(Self, Int) -> Bytes\n")
   let item = interface.items[0]
-  inspect(item.kind, content="Method")
-  inspect(item.owner, content="Some(Reader)")
+  debug_inspect(item.kind, content="Method")
+  debug_inspect(item.owner, content="Some(\"Reader\")")
   inspect(item.name, content="read")
 }
 
 ///|
 test "parser reads qualified methods" {
   let interface = parse_interface("pub fn @io.Reader::read(Self) -> Bytes\n")
-  inspect(interface.items[0].owner, content="Some(@io.Reader)")
+  debug_inspect(interface.items[0].owner, content="Some(\"@io.Reader\")")
 }
 
 ///|
 test "parser reads type aliases" {
   let interface = parse_interface("pub type UserId = UInt64\n")
   let item = interface.items[0]
-  inspect(item.kind, content="TypeAlias")
+  debug_inspect(item.kind, content="TypeAlias")
   inspect(item.return_type, content="UInt64")
 }
 
@@ -137,7 +140,7 @@ test "parser reads type aliases" {
 test "parser reads abstract types" {
   let interface = parse_interface("pub type Handle[T]\n")
   let item = interface.items[0]
-  inspect(item.kind, content="Type")
+  debug_inspect(item.kind, content="Type")
   inspect(item.type_params.length(), content="1")
 }
 
@@ -174,27 +177,27 @@ test "parser reads enum variants and payloads" {
   let item = interface.items[0]
   inspect(item.variants.length(), content="2")
   inspect(item.variants[0].name, content="Ok")
-  inspect(item.variants[0].payload, content="[T]")
+  debug_inspect(item.variants[0].payload, content="[\"T\"]")
 }
 
 ///|
 test "parser reads error payload" {
   let interface = parse_interface("pub error ParseError(String, Int)\n")
-  inspect(interface.items[0].kind, content="ErrorType")
+  debug_inspect(interface.items[0].kind, content="ErrorType")
   inspect(interface.items[0].return_type, content="String, Int")
 }
 
 ///|
 test "parser reads constants" {
   let interface = parse_interface("pub const VERSION : String = \"1.0\"\n")
-  inspect(interface.items[0].kind, content="Constant")
+  debug_inspect(interface.items[0].kind, content="Constant")
   inspect(interface.items[0].return_type, content="String")
 }
 
 ///|
 test "parser reads public let bindings" {
   let interface = parse_interface("pub let default_timeout : Int\n")
-  inspect(interface.items[0].kind, content="LetBinding")
+  debug_inspect(interface.items[0].kind, content="LetBinding")
   inspect(interface.items[0].name, content="default_timeout")
 }
 
@@ -211,7 +214,7 @@ test "parser reads trait methods" {
   )
   let trait_item = interface.items[0]
   inspect(trait_item.methods.length(), content="2")
-  inspect(trait_item.methods[0].kind, content="TraitMethod")
+  debug_inspect(trait_item.methods[0].kind, content="TraitMethod")
   inspect(trait_item.methods[1].async_, content="true")
 }
 

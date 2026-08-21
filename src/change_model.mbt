@@ -5,7 +5,7 @@ pub(all) enum ChangeSeverity {
   Feature
   Patch
   Informational
-} derive(Show, Debug, Eq)
+} derive(Debug, Eq)
 
 ///|
 /// Fine-grained reason for a compatibility result.
@@ -46,7 +46,7 @@ pub(all) enum ChangeKind {
   DocumentationChanged
   ImportAdded
   ImportRemoved
-} derive(Show, Debug, Eq)
+} derive(Debug, Eq)
 
 ///|
 pub(all) struct CompatibilityChange {
@@ -67,7 +67,7 @@ pub(all) enum VersionBump {
   Patch
   Minor
   Major
-} derive(Show, Debug, Eq)
+} derive(Debug, Eq)
 
 ///|
 pub(all) struct CompatibilitySummary {

@@ -8,19 +8,19 @@ test "lexer recognizes package and public function" {
     ),
   )
   inspect(diagnostics.length(), content="0")
-  inspect(tokens[0].kind, content="KeywordPackage")
-  inspect(tokens[1].kind, content="StringLiteral")
-  inspect(tokens[3].kind, content="KeywordPub")
-  inspect(tokens[4].kind, content="KeywordFn")
+  debug_inspect(tokens[0].kind, content="KeywordPackage")
+  debug_inspect(tokens[1].kind, content="StringLiteral")
+  debug_inspect(tokens[3].kind, content="KeywordPub")
+  debug_inspect(tokens[4].kind, content="KeywordFn")
   inspect(tokens[5].text, content="add")
 }
 
 ///|
 test "lexer preserves documentation comments" {
   let (tokens, _) = lex("/// Adds two values.\npub fn add(Int, Int) -> Int\n")
-  inspect(tokens[0].kind, content="DocComment")
+  debug_inspect(tokens[0].kind, content="DocComment")
   inspect(tokens[0].text, content="/// Adds two values.")
-  inspect(tokens[1].kind, content="Newline")
+  debug_inspect(tokens[1].kind, content="Newline")
 }
 
 ///|
@@ -28,8 +28,14 @@ test "lexer recognizes visibility modifiers" {
   let (tokens, _) = lex("pub(open) trait Reader {}\npub(all) struct Item {}")
   let kinds = tokens.map(token => token.kind)
   inspect(
-    kinds[0:6],
-    content="[KeywordPub, LeftParen, KeywordOpen, RightParen, KeywordTrait, Identifier]",
+    kinds.length() >= 6 &&
+    kinds[0] == KeywordPub &&
+    kinds[1] == LeftParen &&
+    kinds[2] == KeywordOpen &&
+    kinds[3] == RightParen &&
+    kinds[4] == KeywordTrait &&
+    kinds[5] == Identifier,
+    content="true",
   )
 }
 
@@ -51,7 +57,7 @@ test "lexer supports unicode identifiers" {
 ///|
 test "lexer reports unterminated string" {
   let (tokens, diagnostics) = lex("package \"unfinished")
-  inspect(tokens[1].kind, content="Invalid")
+  debug_inspect(tokens[1].kind, content="Invalid")
   inspect(diagnostics.length(), content="1")
   inspect(diagnostics[0].code, content="LEX001")
 }
@@ -60,14 +66,14 @@ test "lexer reports unterminated string" {
 test "lexer supports nested block comments" {
   let (tokens, diagnostics) = lex("/* outer /* inner */ end */ pub type X")
   inspect(diagnostics.length(), content="0")
-  inspect(tokens[0].kind, content="LineComment")
-  inspect(tokens[1].kind, content="KeywordPub")
+  debug_inspect(tokens[0].kind, content="LineComment")
+  debug_inspect(tokens[1].kind, content="KeywordPub")
 }
 
 ///|
 test "lexer reports unterminated block comment" {
   let (tokens, diagnostics) = lex("/* unfinished")
-  inspect(tokens[0].kind, content="Invalid")
+  debug_inspect(tokens[0].kind, content="Invalid")
   inspect(diagnostics[0].code, content="LEX002")
 }
 
@@ -84,11 +90,10 @@ test "lexer parses numeric forms as a single token" {
 ///|
 test "lexer recognizes generic punctuation" {
   let (tokens, _) = lex("Map[String, Array[Int?]]")
+  let labels = tokens.map(token => token.kind.label()).join("|")
   inspect(
-    tokens.map(token => token.kind),
-    content=(
-      #|[Identifier, LeftBracket, Identifier, Comma, Identifier, LeftBracket, Identifier, Question, RightBracket, RightBracket, EndOfFile]
-    ),
+    labels,
+    content="identifier|[|identifier|,|identifier|[|identifier|?|]|]|end of file",
   )
 }
 
@@ -103,29 +108,29 @@ test "token spans track line and column" {
 ///|
 test "attributes retain their names" {
   let (tokens, _) = lex("#deprecated(\"use next\")\npub fn old()")
-  inspect(tokens[0].kind, content="Attribute")
+  debug_inspect(tokens[0].kind, content="Attribute")
   inspect(tokens[0].text, content="#deprecated")
 }
 
 ///|
 test "line comments do not consume newline" {
   let (tokens, _) = lex("// note\npub const X : Int")
-  inspect(tokens[0].kind, content="LineComment")
-  inspect(tokens[1].kind, content="Newline")
-  inspect(tokens[2].kind, content="KeywordPub")
+  debug_inspect(tokens[0].kind, content="LineComment")
+  debug_inspect(tokens[1].kind, content="Newline")
+  debug_inspect(tokens[2].kind, content="KeywordPub")
 }
 
 ///|
 test "unknown character produces recoverable token" {
   let (tokens, diagnostics) = lex("pub fn x() -> Int `")
-  inspect(tokens[tokens.length() - 2].kind, content="Invalid")
-  inspect(diagnostics[0].level, content="Warning")
+  debug_inspect(tokens[tokens.length() - 2].kind, content="Invalid")
+  debug_inspect(diagnostics[0].level, content="Warning")
 }
 
 ///|
 test "type variables are distinct tokens" {
   let (tokens, _) = lex("pub fn id['T]('T) -> 'T")
-  inspect(tokens[4].kind, content="TypeVariable")
+  debug_inspect(tokens[4].kind, content="TypeVariable")
   inspect(tokens[4].text, content="'T")
 }
 
@@ -133,6 +138,6 @@ test "type variables are distinct tokens" {
 test "empty input only yields eof" {
   let (tokens, diagnostics) = lex("")
   inspect(tokens.length(), content="1")
-  inspect(tokens[0].kind, content="EndOfFile")
+  debug_inspect(tokens[0].kind, content="EndOfFile")
   inspect(diagnostics.length(), content="0")
 }

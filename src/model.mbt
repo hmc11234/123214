@@ -13,7 +13,7 @@ pub(all) enum ApiKind {
   TraitMethod
   Method
   Unknown
-} derive(Show, Debug, Eq)
+} derive(Debug, Eq)
 
 ///|
 pub(all) enum Visibility {
@@ -21,7 +21,37 @@ pub(all) enum Visibility {
   PublicOpen
   PublicAll
   Private
-} derive(Show, Debug, Eq)
+} derive(Debug, Eq)
+
+///|
+/// Stable, user-facing declaration category used in diagnostics.
+pub fn ApiKind::label(self : ApiKind) -> String {
+  match self {
+    Function => "function"
+    Constant => "constant"
+    LetBinding => "let binding"
+    Type => "type"
+    TypeAlias => "type alias"
+    Struct => "struct"
+    Enum => "enum"
+    ErrorType => "error type"
+    Trait => "trait"
+    TraitMethod => "trait method"
+    Method => "method"
+    Unknown => "unknown declaration"
+  }
+}
+
+///|
+/// Stable visibility spelling used in compatibility messages.
+pub fn Visibility::label(self : Visibility) -> String {
+  match self {
+    Public => "pub"
+    PublicOpen => "pub(open)"
+    PublicAll => "pub(all)"
+    Private => "private"
+  }
+}
 
 ///|
 pub(all) struct SourceSpan {
@@ -101,7 +131,7 @@ pub(all) enum DiagnosticLevel {
   Info
   Warning
   Error
-} derive(Show, Debug, Eq)
+} derive(Debug, Eq)
 
 ///|
 pub(all) struct Diagnostic {

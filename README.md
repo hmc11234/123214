@@ -28,6 +28,30 @@ The analyzer currently covers:
 - terminal, JSON, Markdown and SARIF 2.1.0 output;
 - CI policies, ignored rules/symbols and SemVer recommendations.
 
+## Positioning and ecosystem differentiation
+
+MoonCompat is an independently implemented, evidence-oriented API evolution
+engine rather than a textual signature guard. Similar MoonBit ecosystem tools
+include
+[`moon_api_guard`](https://github.com/FidollarinLA/moon_api_guard) and
+[`moonguard`](https://github.com/918154429/moonguard). They are listed for
+transparent ecosystem comparison; MoonCompat does not copy, port, or depend on
+their source code.
+
+MoonCompat's independent contribution is the combination of:
+
+- a recoverable lexer/parser that retains source spans and diagnostics;
+- stable `MCxxx` rule identifiers with built-in explanations;
+- MoonBit-specific rules for optional labels, generic constraints, visibility,
+  constructible structs, exhaustive enums, errors, async APIs and trait
+  implementors;
+- policy filtering and four report formats, including SARIF 2.1.0 for code
+  scanning systems.
+
+This scope lets CI answer not only whether an interface changed, but which
+MoonBit compatibility rule was triggered, where the evidence came from, and
+whether the repository's release policy should block the change.
+
 ## Quick start
 
 Requirements: a current MoonBit toolchain and Node.js.
@@ -146,6 +170,10 @@ src/
   rules.mbt          documented stable rule catalog
 cmd/mooncompat/
   main.mbt           Node.js command-line frontend
+docs/
+  PROVENANCE.md      source, fixture and AI-assistance provenance
+  DESIGN.md          parser and compatibility architecture
+  RULES.md           rule families and stability policy
 examples/
   v1.mbti, v2.mbti   executable comparison demonstration
 ```
@@ -154,8 +182,8 @@ examples/
 
 ```bash
 moon fmt --check
-moon check --target js
-moon test --target js
+moon check --deny-warn --target js
+moon test --deny-warn --target js
 moon build --target js
 ```
 
@@ -173,3 +201,6 @@ rules, report formats, policy filtering and version recommendations.
 ## License
 
 Apache-2.0. See [LICENSE](LICENSE).
+
+Source and fixture provenance is documented in
+[`docs/PROVENANCE.md`](docs/PROVENANCE.md).
