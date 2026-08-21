@@ -58,7 +58,7 @@ pub(all) enum TokenKind {
   Newline
   EndOfFile
   Invalid
-} derive(Show, Debug, Eq)
+} derive(Debug, Eq)
 
 ///|
 pub(all) struct Token {
